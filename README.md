@@ -45,3 +45,5 @@ not started. **Do not order.**
 3. Set the buck module to **3.3 V** before the XIAO is plugged in.
 4. Flash the XIAO with the board **unpowered**.
 5. Fit exactly one of R4 (fail-ON) / R5 (fail-OFF).
+6. **JP1 = build mode** (read by the firmware): leave it OPEN on 60 W units
+   (trip ~3.2 A); BRIDGE it on 100 W pigtail units (trip ~5.2 A). It routes no power.

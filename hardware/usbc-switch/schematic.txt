@@ -106,4 +106,6 @@ POWER PATH (high side; GND is never switched)
   Vgs: 20V in -> clamped ~-12V (R2 8mA, D1 ~7mA);  5V in -> -4.5V (R1:R2 divider).
 
 I2C: U2 @ 0x40 (A0=A1=GND), R8/R9 4.7k pull-ups to +3V3. SW1 -> U1.D2 (GPIO2), pull-up in fw.
+JP1 -> U1.D3 (GPIO21, MODE_100W), pull-up in fw: OPEN = 60 W build (trip ~3.2 A),
+  BRIDGED = 100 W pigtail mod (trip ~5.2 A). Mode flag only - JP1 carries no power.
 PLACEMENT: J1 + J2 TOP (charger-facing). ALL hand-soldered parts BOTTOM.
