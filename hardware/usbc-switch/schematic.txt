@@ -6,12 +6,14 @@
 #
 # Refdes below match the drafted schematic and the PCB exactly.
 
-PARTS (21, 1 DNP)
+PARTS (23, 3 DNP)
   C1     100nF                        C_Disc_D5.0mm_W2.5mm_P5.00mm
   C2     10uF 25V                     CP_Radial_D5.0mm_P2.00mm
   D1     1N5349B 12V                  D_DO-201AD_P15.24mm_Horizontal
-  J1     IN: charger half (E-MARKER END) USBC_Pigtail_Pads
-  J2     OUT: device half             USBC_Pigtail_Pads
+  J1     PLUG vertical 3A (C168690)   USB_C_Plug_Vertical_JTJ_C168690
+  J1A    100W MOD IN: e-marker half   USBC_Pigtail_Pads  DNP
+  J2     SOCKET (C165948)             USB_C_Receptacle_HRO_TYPE-C-31-M-12
+  J2A    100W MOD OUT: device half    USBC_Pigtail_Pads  DNP
   J3     BUCK MODULE 3.3V             PinHeader_1x04_P2.54mm_Vertical
   Q1     AO4407A                      SOIC-8_3.9x4.9mm_P1.27mm
   Q2     AO3400                       SOT-23_Handsoldering
@@ -29,19 +31,25 @@ PARTS (21, 1 DNP)
   U1     XIAO_ESP32C6                 XIAO_ESP32C6_THT
   U2     INA219AID                    SOIC-8_3.9x4.9mm_P1.27mm
 
-NETS (16)
+NETS (17)
   NET /GND
-      C1.2(2) C2.2(-) J1.2(GND) J2.2(GND) J3.2(2) J3.4(4)
-      Q2.2(S) R5.2(2) R7.2(2) SW1.2(2) U1.13(GND) U2.1(A1)
-      U2.2(A0) U2.6(GND)
+      C1.2(2) C2.2(-) J1.0(SHIELD) J1.A1(GND) J1.A12(GND) J1.B1(GND)
+      J1.B12(GND) J1A.2(GND) J2.A1(GND) J2.A12(GND) J2.B1(GND) J2.B12(GND)
+      J2.S1(SHIELD) J2A.2(GND) J3.2(2) J3.4(4) Q2.2(S) R5.2(2)
+      R7.2(2) SW1.2(2) U1.13(GND) U2.1(A1) U2.2(A0) U2.6(GND)
   NET /+3V3          C1.1(1) C2.1(+) J3.3(3) R4.1(1) R8.1(1) R9.1(1) U1.12(3V3) U2.5(VS)
-  NET /VBUS_IN       J1.1(VBUS) J3.1(1) RS1.1(1) U2.8(IN+)
+  NET /VBUS_IN
+      J1.A4(VBUS) J1.A9(VBUS) J1.B4(VBUS) J1.B9(VBUS) J1A.1(VBUS) J3.1(1)
+      RS1.1(1) U2.8(IN+)
   NET /VBUS_MID      D1.1(K) Q1.1(S) Q1.2(S) Q1.3(S) R1.1(1) RS1.2(2) U2.7(IN-)
-  NET /VBUS_OUT      J2.1(VBUS) Q1.5(D) Q1.6(D) Q1.7(D) Q1.8(D) R6.1(1)
+  NET /VBUS_OUT
+      J2.A4(VBUS) J2.A9(VBUS) J2.B4(VBUS) J2.B9(VBUS) J2A.1(VBUS) Q1.5(D)
+      Q1.6(D) Q1.7(D) Q1.8(D) R6.1(1)
   NET /BTN           SW1.1(1) U1.3(D2/A2/GPIO2)
-  NET /CC            J1.3(CC) J2.3(CC)
-  NET /D+            J1.4(D+) J2.4(D+)
-  NET /D-            J1.5(D-) J2.5(D-)
+  NET /CC1           J1.A5(CC) J1A.3(CC) J2.A5(CC1) J2A.3(CC)
+  NET /CC2           J1.B5(VCONN) J2.B5(CC2)
+  NET /D+            J1.A6(D+) J1.B6(D+(B)) J1A.4(D+) J2.A6(D+) J2.B6(D+) J2A.4(D+)
+  NET /D-            J1.A7(D-) J1.B7(D-(B)) J1A.5(D-) J2.A7(D-) J2.B7(D-) J2A.5(D-)
   NET /Q1_GATE       D1.2(A) Q1.4(G) R1.2(2) R2.1(1)
   NET /Q2_DRAIN      Q2.3(D) R2.2(2)
   NET /Q2_G          Q2.1(G) R3.2(2) R4.2(2) R5.1(1)
@@ -50,7 +58,9 @@ NETS (16)
   NET /SW_CTRL       R3.1(1) U1.2(D1/GPIO1)
   NET /VOUT_SENSE    R6.2(2) R7.1(1) U1.1(D0/A0/GPIO0)
 
-UNCONNECTED PINS (7) - free for future use
+UNCONNECTED PINS (19) - free for future use
+  J1.B11(RX1+) J1.B10(RX1-) J1.A11(RX2+) J1.A10(RX2-) J1.A8(SBU1) J1.B8(SBU2)
+  J1.A2(TX1+) J1.A3(TX1-) J1.B2(TX2+) J1.B3(TX2-) J2.A8(SBU1) J2.B8(SBU2)
   U1.14(5V) U1.11(D10/GPIO18) U1.4(D3/GPIO21) U1.7(D6/TX/GPIO16) U1.8(D7/RX/GPIO17) U1.9(D8/GPIO19)
   U1.10(D9/GPIO20)
 
@@ -65,15 +75,25 @@ POLARITY / ORIENTATION - the class of error that passes DRC
 # ASCII power-path diagram, divider ratios, anything the netlist
 # reads poorly. This section survives regeneration.
 
+BUILD VARIANTS
+  60 W (default): JLC places J1 (vertical PLUG C168690, 3 A) + J2 (socket C165948), TOP side.
+                  J1A/J2A empty. Firmware trips output > ~3.2 A sustained.
+  100 W (mod):    J1/J2 NOT fitted. Cut 100W/5A e-marked USB 2.0 cable: E-MARKER HALF -> J1A,
+                  other half -> J2A. CC wire -> CC1 pad on both. Identify wires by continuity.
+
+PASS-THROUGH (60 W):  J1.A5(CC)    -> CC1 -> J2.A5
+                      J1.B5(VCONN) -> CC2 -> J2.B5
+                      J1.A6/B6 -> D+ -> J2.A6/B6,  J1.A7/B7 -> D- -> J2.A7/B7
+  Straight mapping works in every orientation: the charger uses whichever of its CC pins
+  sees the device's Rd and puts VCONN on the other, which reaches the J2-side cable's e-marker.
+
 POWER PATH (high side; GND is never switched)
 
-  J1.VBUS ──VBUS_IN──┬── RS1 10mR ──VBUS_MID──┬── Q1 AO4407A ──VBUS_OUT── J2.VBUS
-                     │   (IN+ │ IN-)          │   S=pins1-3   D=pins5-8   │
-                     │     U2 INA219          │                           ├── R6 100k ──VOUT_SENSE── U1.A0
-                     │                        │                           │                │
-                     └── J3.1 buck IN+        │                           │             R7 10k ── GND
-                         J3.3 OUT+ = +3V3     │                           (÷11: 21V -> 1.91V)
-                         (VERIFY 3.3V BEFORE XIAO)
+  J1.VBUS/J1A.1 ──VBUS_IN──┬── RS1 10mR ──VBUS_MID──┬── Q1 AO4407A ──VBUS_OUT── J2.VBUS/J2A.1
+                           │   (IN+ │ IN-)          │   S=pins1-3   D=pins5-8   │
+                           │     U2 INA219          │                           ├── R6 100k ──VOUT_SENSE── U1.A0
+                           └── J3.1 buck IN+        │                           └── R7 10k ── GND (÷11)
+                               J3.3 OUT+ = +3V3 (VERIFY 3.3V BEFORE XIAO)
 
   Q1 gate drive:
      VBUS_MID ──┬── R1 10k ──┬── Q1_GATE ── R2 1k ── Q2_DRAIN
@@ -85,7 +105,5 @@ POWER PATH (high side; GND is never switched)
 
   Vgs: 20V in -> clamped ~-12V (R2 8mA, D1 ~7mA);  5V in -> -4.5V (R1:R2 divider).
 
-PASS-THROUGH:  J1.CC─J2.CC   J1.D+─J2.D+   J1.D-─J2.D-   (one CC wire end to end;
-  the e-marker stays in J1's plug -> charger reads 5A). E-MARKER HALF ON J1.
-
 I2C: U2 @ 0x40 (A0=A1=GND), R8/R9 4.7k pull-ups to +3V3. SW1 -> U1.D2 (GPIO2), pull-up in fw.
+PLACEMENT: J1 + J2 TOP (charger-facing). ALL hand-soldered parts BOTTOM.

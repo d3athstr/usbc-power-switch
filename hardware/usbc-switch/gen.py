@@ -5,15 +5,29 @@ Re-run to regenerate; outputs are not hand-edited. Machinery copied from the
 Power Warden carrier generator (!Techtaria/warden/hardware/warden-carrier/gen.py).
 
 WHAT IT IS
-  An inline USB-C power switch + power monitor, 100 W (20 V / 5 A) pass-through,
-  controlled from Home Assistant via ESPHome on a XIAO ESP32-C6.
+  An inline USB-C power switch + power monitor, controlled from Home Assistant
+  via ESPHome on a XIAO ESP32-C6. TWO BUILD VARIANTS on the same board:
 
-  charger ==[J1 pigtail, e-marker end]==> RS1 shunt -> Q1 P-FET ==[J2 pigtail]==> device
-                                    CC, D+, D- straight through J1 -> J2
+  60 W (default, JLC places J1 + J2 - the ONLY machine-placed parts):
+    charger <= J1 vertical USB-C PLUG  -> RS1 -> Q1 -> J2 USB-C SOCKET => any C-C cable => device
+    J1.A5 -> CC1 -> J2.A5,  J1.B5 (VCONN) -> CC2 -> J2.B5  (straight: works in every
+    orientation because the charger picks whichever of its CC pins sees Rd).
+    J1 (C168690) is rated 3 A -> 60 W. The firmware MUST trip the output above
+    ~3.2 A sustained: a 5 A e-marked cable in J2 lets the charger offer 5 A.
 
-TOPOLOGY - WHY PIGTAILS, NOT CONNECTORS (2026-12-02)
+  100 W (mod): order the board WITHOUT J1/J2 and solder the two halves of one
+    cut 100 W / 5 A e-marked cable to J1A / J2A (pigtail pads, same nets).
+    E-marker half on J1A. CC wire -> CC1 on both sides.
+
+FORM FACTOR (2026-12-02, Don chose "option 1"): J1 is a VERTICAL plug, so the
+  board lies flat across the charger face ("puck"). J1 + J2 on the TOP side
+  (single-sided JLC Economic PCBA); J2 exits sideways at a board edge. Every
+  hand-soldered part (XIAO, SOICs, THT) goes on the BOTTOM side, away from the
+  charger. Keep top-side height under the plug's stand-off.
+
+100 W VARIANT - WHY PIGTAILS (2026-12-02)
   * One 100 W / 5 A e-marked USB 2.0 C-to-C cable is CUT IN HALF. Each half is
-    soldered to J1 / J2. Electrically the finished unit IS that cable with a
+    soldered to J1A / J2A (J1/J2 not fitted). Electrically the finished unit IS that cable with a
     switch in VBUS: one CC wire end to end, the e-marker still in a plug, both
     ends plugs (so orientation never matters at either end).
   * A 6-pin receptacle on either side would break 100 W: two receptacles need
@@ -22,7 +36,7 @@ TOPOLOGY - WHY PIGTAILS, NOT CONNECTORS (2026-12-02)
     exactly why Warden rev C (DECISION-019) is limited to plain 3 A cables.
   * Board-mount 6-pin USB-C PLUGS do not exist; 24-pin plugs are 0.5 mm pitch
     (not hand-solderable). Pigtails = big holes, hand-solderable.
-  * THE E-MARKER HALF GOES ON J1 (charger side). Many cables carry a single
+  * THE E-MARKER HALF GOES ON J1A (charger side). Many cables carry a single
     e-marker in one plug; the charger can only power (VCONN) and read the one
     in the plug it is connected to. If the charger offers only 3 A / 60 W,
     swap the halves.
@@ -126,6 +140,8 @@ def sym(name, ref, fp, pins, w=10.16, datasheet="", desc="", power=False):
 FPS = {
     "XIAO_ESP32C6": f"{LIB}:XIAO_ESP32C6_THT",
     "USBC_Pigtail": f"{LIB}:USBC_Pigtail_Pads",
+    "USB_C_Plug_V": f"{LIB}:USB_C_Plug_Vertical_JTJ_C168690",
+    "USB_C_HRO_16P": "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12",
     "INA219_SOIC8": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
     "PMOS_SOIC8": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
     "NMOS_SOT23": "Package_TO_SOT_SMD:SOT-23_Handsoldering",
@@ -162,6 +178,36 @@ out.append(sym("USBC_Pigtail", "J", FPS["USBC_Pigtail"], [
     ("3", "CC", "passive", "R", 0.0), ("4", "D+", "passive", "R", -2.54),
     ("5", "D-", "passive", "R", -5.08)], 7.62, "",
     "Solder pads for one half of a cut 100W/5A e-marked USB 2.0 C-C cable"))
+# J1: Jing Tuo Jin 918-118A2021Y40000 vertical 24P plug (LCSC C168690, 3 A).
+# Footprint = JLC/EasyEDA land pattern via easyeda2kicad; shell legs are pad "0".
+out.append(sym("USB_C_Plug_V", "J", FPS["USB_C_Plug_V"], [
+    ("A4", "VBUS", "passive", "R", 15.24), ("A9", "VBUS", "passive", "R", 12.7),
+    ("B4", "VBUS", "passive", "R", 10.16), ("B9", "VBUS", "passive", "R", 7.62),
+    ("A5", "CC", "passive", "R", 5.08), ("B5", "VCONN", "passive", "R", 2.54),
+    ("A6", "D+", "passive", "R", 0.0), ("A7", "D-", "passive", "R", -2.54),
+    ("B6", "D+(B)", "passive", "R", -5.08), ("B7", "D-(B)", "passive", "R", -7.62),
+    ("A1", "GND", "passive", "R", -10.16), ("A12", "GND", "passive", "R", -12.7),
+    ("B1", "GND", "passive", "R", -15.24), ("B12", "GND", "passive", "R", -17.78),
+    ("0", "SHIELD", "passive", "R", -20.32),
+    ("A2", "TX1+", "passive", "L", 15.24), ("A3", "TX1-", "passive", "L", 12.7),
+    ("A8", "SBU1", "passive", "L", 10.16), ("A10", "RX2-", "passive", "L", 7.62),
+    ("A11", "RX2+", "passive", "L", 5.08), ("B2", "TX2+", "passive", "L", 2.54),
+    ("B3", "TX2-", "passive", "L", 0.0), ("B8", "SBU2", "passive", "L", -2.54),
+    ("B10", "RX1-", "passive", "L", -5.08), ("B11", "RX1+", "passive", "L", -7.62)], 10.16,
+    "https://www.lcsc.com/product-detail/C168690.html",
+    "USB-C PLUG vertical 24P, Jing Tuo Jin 918-118A2021Y40000 (LCSC C168690), 3 A"))
+out.append(sym("USB_C_HRO_16P", "J", FPS["USB_C_HRO_16P"], [
+    ("A4", "VBUS", "passive", "R", 12.7), ("A9", "VBUS", "passive", "R", 10.16),
+    ("B4", "VBUS", "passive", "R", 7.62), ("B9", "VBUS", "passive", "R", 5.08),
+    ("A5", "CC1", "passive", "R", 2.54), ("B5", "CC2", "passive", "R", 0.0),
+    ("A1", "GND", "passive", "R", -2.54), ("A12", "GND", "passive", "R", -5.08),
+    ("B1", "GND", "passive", "R", -7.62), ("B12", "GND", "passive", "R", -10.16),
+    ("S1", "SHIELD", "passive", "R", -12.7),
+    ("A6", "D+", "passive", "L", 5.08), ("B6", "D+", "passive", "L", 2.54),
+    ("A7", "D-", "passive", "L", 0.0), ("B7", "D-", "passive", "L", -2.54),
+    ("A8", "SBU1", "passive", "L", -5.08), ("B8", "SBU2", "passive", "L", -7.62)], 7.62,
+    "https://jlcpcb.com/partdetail/C165948",
+    "USB-C receptacle HRO TYPE-C-31-M-12 (LCSC C165948), 16P, 5A 20V"))
 out.append(sym("INA219_SOIC8", "U", FPS["INA219_SOIC8"], [
     ("8", "IN+", "input", "L", 5.08), ("7", "IN-", "input", "L", 2.54),
     ("5", "VS", "power_in", "L", -2.54), ("6", "GND", "power_in", "L", -5.08),
@@ -250,13 +296,24 @@ def place(lib, ref, val, at, conns, nc=(), dnp=False):
         refs[ref] = val + (" [DNP]" if dnp else "")
 
 
-# --- USB-C pigtails: CC / D+ / D- straight through ---
-place("USBC_Pigtail", "J1", "IN: charger half (E-MARKER END)", (30.48, 50.8),
-      {"1": "VBUS_IN", "2": "GND", "3": "CC", "4": "D+", "5": "D-"})
-place("USBC_Pigtail", "J2", "OUT: device half", (238.76, 50.8),
-      {"1": "VBUS_OUT", "2": "GND", "3": "CC", "4": "D+", "5": "D-"})
-place("PWR_FLAG", "#FLG1", "PWR_FLAG", (30.48, 25.4), {"1": "VBUS_IN"})
-place("PWR_FLAG", "#FLG2", "PWR_FLAG", (55.88, 25.4), {"1": "GND"})
+# --- 60 W: JLC-placed plug J1 -> socket J2; CC1/CC2/D+/D- straight through ---
+place("USB_C_Plug_V", "J1", "PLUG vertical 3A (C168690)", (30.48, 68.58),
+      {"A4": "VBUS_IN", "A9": "VBUS_IN", "B4": "VBUS_IN", "B9": "VBUS_IN",
+       "A5": "CC1", "B5": "CC2", "A6": "D+", "A7": "D-", "B6": "D+", "B7": "D-",
+       "A1": "GND", "A12": "GND", "B1": "GND", "B12": "GND", "0": "GND"},
+      nc=("A2", "A3", "A8", "A10", "A11", "B2", "B3", "B8", "B10", "B11"))
+place("USB_C_HRO_16P", "J2", "SOCKET (C165948)", (238.76, 68.58),
+      {"A4": "VBUS_OUT", "A9": "VBUS_OUT", "B4": "VBUS_OUT", "B9": "VBUS_OUT",
+       "A5": "CC1", "B5": "CC2", "A6": "D+", "B6": "D+", "A7": "D-", "B7": "D-",
+       "A1": "GND", "A12": "GND", "B1": "GND", "B12": "GND", "S1": "GND"},
+      nc=("A8", "B8"))
+# --- 100 W mod: cut-cable pigtail pads on the same nets (J1/J2 then DNP) ---
+place("USBC_Pigtail", "J1A", "100W MOD IN: e-marker half", (30.48, 22.86),
+      {"1": "VBUS_IN", "2": "GND", "3": "CC1", "4": "D+", "5": "D-"}, dnp=True)
+place("USBC_Pigtail", "J2A", "100W MOD OUT: device half", (238.76, 22.86),
+      {"1": "VBUS_OUT", "2": "GND", "3": "CC1", "4": "D+", "5": "D-"}, dnp=True)
+place("PWR_FLAG", "#FLG1", "PWR_FLAG", (66.04, 22.86), {"1": "VBUS_IN"})
+place("PWR_FLAG", "#FLG2", "PWR_FLAG", (91.44, 22.86), {"1": "GND"})
 
 # --- power path: shunt -> P-FET ---
 place("R_Shunt", "RS1", "10mR 1% 2512", (76.2, 45.72), {"1": "VBUS_IN", "2": "VBUS_MID"})
@@ -308,14 +365,15 @@ def note(t, x, y, size=2.0):
                f' (uuid "{U()}"))')
 
 
-note("USB-C Inline Power Switch + Monitor (rev A, 2026-12-02) - 100 W pass-through", 20, 17.78, 3.0)
+note("USB-C Inline Power Switch + Monitor (rev A, 2026-12-02) - 60 W plug/socket, 100 W pigtail mod", 20, 12.7, 3.0)
 NX, NY = 280.0, 44.45
 for i, line in enumerate([
-        "J1/J2 = the two halves of ONE cut 100W/5A e-marked USB 2.0",
-        "C-C cable. Identify wires by CONTINUITY, not colour.",
-        "THE E-MARKER HALF GOES ON J1 (charger side). If the charger",
-        "only offers 60 W / 3 A, swap the halves.",
-        "CC, D+, D- pass straight through. Only VBUS is switched.",
+        "60 W BUILD: JLC places ONLY J1 (vertical plug, 3 A) and J2",
+        "(socket), TOP side. Everything else hand-soldered on BOTTOM.",
+        "Firmware trips output > ~3.2 A (J1 is a 3 A part).",
+        "100 W MOD: J1/J2 NOT fitted; cut 100W/5A e-marked cable halves",
+        "on J1A/J2A, E-MARKER HALF ON J1A. Wires by CONTINUITY.",
+        "CC1/CC2, D+, D- pass straight through. Only VBUS is switched.",
         "GND is NEVER switched (it is the CC signalling reference).",
         "",
         "Q1 = P-FET: SOURCE pins 1-3 -> VBUS_MID (rail side).",
