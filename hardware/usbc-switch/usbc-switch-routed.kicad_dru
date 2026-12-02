@@ -1,0 +1,9 @@
+(version 1)
+
+# The plug (J1, C168690) is 0.5 mm pitch with 0.3 mm pads: the gap between
+# its pad ends and the shell slots is 0.495 mm, which a trace cannot cross at
+# the 0.2 mm default clearance. CC/D+/D- (net class FINE) therefore run at
+# 0.127 mm with 0.13 mm clearance. JLCPCB 2-layer minimum is 0.10/0.10 mm.
+(rule "plug fan-out"
+  (condition "A.NetClass == 'FINE'")
+  (constraint clearance (min 0.13)))

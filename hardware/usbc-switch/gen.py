@@ -148,10 +148,10 @@ FPS = {
     "PMOS_SOIC8": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
     "NMOS_SOT23": "Package_TO_SOT_SMD:SOT-23_Handsoldering",
     "R_Shunt": "Resistor_SMD:R_2512_6332Metric_Pad1.40x3.35mm_HandSolder",
-    "R": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+    "R": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical",
     "C": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm",
     "CP": "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm",
-    "D_Zener": "Diode_THT:D_DO-201AD_P15.24mm_Horizontal",
+    "D_Zener": "Diode_THT:D_DO-201AD_P5.08mm_Vertical_KathodeUp",
     "Conn_1x04": "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
     "SW_Push": "Button_Switch_THT:SW_PUSH_6mm",
     "SolderJumper_2": "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm",
@@ -164,8 +164,8 @@ out.append(sym("XIAO_ESP32C6", "U", FPS["XIAO_ESP32C6"], [
     ("2", "D1/GPIO1", "bidirectional", "L", 5.08),
     ("3", "D2/A2/GPIO2", "bidirectional", "L", 2.54),
     ("4", "D3/GPIO21", "bidirectional", "L", 0.0),
-    ("5", "D4/SDA/GPIO22", "bidirectional", "L", -2.54),
-    ("6", "D5/SCL/GPIO23", "bidirectional", "L", -5.08),
+    ("5", "D4/GPIO22", "bidirectional", "L", -2.54),
+    ("6", "D5/GPIO23", "bidirectional", "L", -5.08),
     ("7", "D6/TX/GPIO16", "bidirectional", "L", -7.62),
     ("14", "5V", "power_in", "R", 7.62),
     ("13", "GND", "power_in", "R", 5.08),
@@ -305,9 +305,13 @@ def place(lib, ref, val, at, conns, nc=(), dnp=False):
 # --- 60 W: JLC-placed plug J1 -> socket J2; CC1/CC2/D+/D- straight through ---
 place("USB_C_Plug_V", "J1", "PLUG vertical 3A (C168690)", (30.48, 68.58),
       {"A4": "VBUS_IN", "A9": "VBUS_IN", "B4": "VBUS_IN", "B9": "VBUS_IN",
-       "A5": "CC1", "B5": "CC2", "A6": "D+", "A7": "D-", "B6": "D+", "B7": "D-",
+       "A5": "CC1", "B5": "CC2", "A6": "D+", "A7": "D-",
        "A1": "GND", "A12": "GND", "B1": "GND", "B12": "GND", "0": "GND"},
-      nc=("A2", "A3", "A8", "A10", "A11", "B2", "B3", "B8", "B10", "B11"))
+      # B6/B7: a PLUG carries only one D+/D- pair (A6/A7); the mating
+      # receptacle ties A6/B6 and A7/B7 itself. Leaving them NC also saves two
+      # 0.5 mm-pitch escapes under the plug.
+      nc=("A2", "A3", "A8", "A10", "A11", "B2", "B3", "B6", "B7", "B8",
+          "B10", "B11"))
 place("USB_C_HRO_16P", "J2", "SOCKET (C165948)", (238.76, 68.58),
       {"A4": "VBUS_OUT", "A9": "VBUS_OUT", "B4": "VBUS_OUT", "B9": "VBUS_OUT",
        "A5": "CC1", "B5": "CC2", "A6": "D+", "B6": "D+", "A7": "D-", "B7": "D-",
@@ -357,7 +361,10 @@ place("CP", "C2", "10uF 25V", (30.48, 139.7), {"1": "+3V3", "2": "GND"})
 place("XIAO_ESP32C6", "U1", "XIAO_ESP32C6", (238.76, 129.54),
       {"13": "GND", "12": "+3V3",
        "1": "VOUT_SENSE", "2": "SW_CTRL", "3": "BTN", "4": "MODE_100W",
-       "5": "SDA", "6": "SCL"},
+       # I2C is SWAPPED vs the XIAO's default labels (SCL on D4, SDA on
+       # D5) so the two lines reach the XIAO without crossing on the PCB;
+       # ESPHome takes any GPIO (firmware: sda GPIO23, scl GPIO22).
+       "5": "SCL", "6": "SDA"},
       # 5V (pin 14) deliberately unconnected: powered on its 3V3 pin from J3.
       nc=("14", "7", "8", "9", "10", "11"))
 place("SW_Push", "SW1", "LOCAL TOGGLE", (190.5, 154.94), {"1": "BTN", "2": "GND"})

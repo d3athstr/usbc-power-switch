@@ -1,0 +1,166 @@
+# USB-C inline power switch + monitor (rev A board), ESPHome over Wi-Fi.
+#
+# Copy per unit and change the substitutions, e.g.
+#   usbc-switch-desk-hub.yaml:   packages: {base: !include usbc-switch.yaml}
+#                                substitutions: {name: usbc-desk-hub, ...}
+# Wi-Fi credentials and the API key come from secrets.yaml (not in the repo).
+#
+# XIAO ESP32-C6 pin map (schematic gen.py, U1):
+#   D0 / GPIO0   VOUT_SENSE  R6 100k / R7 10k divider from VBUS_OUT (x11)
+#   D1 / GPIO1   SW_CTRL     high = output ON. R4 100k pull-up to 3V3 holds it
+#                            ON while the MCU boots or is absent (fail-ON).
+#   D2 / GPIO2   BTN         SW1 to GND, local toggle
+#   D3 / GPIO21  MODE_100W   JP1 to GND: open = 60 W build, bridged = 100 W
+#   D4 / GPIO22  SCL  \_ INA219 (U2) at 0x40, 10 mOhm shunt RS1 in VBUS.
+#   D5 / GPIO23  SDA  /   SWAPPED vs the XIAO default labels (PCB routing).
+#
+# OVERCURRENT. The 60 W build's vertical plug J1 (C168690) is rated 3.0 A.
+# A 5 A e-marked cable downstream lets the charger offer 5 A straight through
+# this board (the e-marker is read on VCONN, which passes through), so the
+# firmware is the only thing standing between that cable and the plug.
+# Trip: 3.2 A on the 60 W build, 5.2 A on the 100 W pigtail build.
+
+substitutions:
+  name: usbc-switch
+  friendly_name: USB-C Switch
+  trip_60w: "3.2"
+  trip_100w: "5.2"
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  # XIAO ESP32-C6 RF switch: GPIO3 low powers it, GPIO14 low selects the
+  # on-board ceramic antenna. Neither pin is on the header.
+  on_boot:
+    priority: 800
+    then:
+      - output.turn_off: rf_switch_enable
+      - output.turn_off: rf_antenna_select
+
+esp32:
+  board: seeed_xiao_esp32c6
+  variant: esp32c6
+  framework:
+    type: esp-idf
+
+logger:
+  level: INFO
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+api:
+  encryption:
+    key: !secret usbc_switch_api_key
+
+ota:
+  - platform: esphome
+
+output:
+  - platform: gpio
+    id: rf_switch_enable
+    pin: GPIO3
+  - platform: gpio
+    id: rf_antenna_select
+    pin: GPIO14
+
+i2c:
+  sda: GPIO23        # swapped vs XIAO labels - see pin map above
+  scl: GPIO22
+  frequency: 100kHz
+
+globals:
+  - id: tripped
+    type: bool
+    initial_value: "false"
+
+binary_sensor:
+  - platform: gpio
+    id: mode_100w
+    name: "100 W build"
+    entity_category: diagnostic
+    pin:
+      number: GPIO21
+      mode: INPUT_PULLUP
+      inverted: true            # JP1 bridged pulls it low = 100 W
+  - platform: gpio
+    id: button
+    pin:
+      number: GPIO2
+      mode: INPUT_PULLUP
+      inverted: true
+    filters:
+      - delayed_on: 30ms
+    on_press:
+      - switch.toggle: output_switch
+  - platform: template
+    id: overcurrent
+    name: "Overcurrent trip"
+    device_class: problem
+    lambda: return id(tripped);
+
+switch:
+  - platform: gpio
+    id: output_switch
+    name: "Output"
+    icon: mdi:usb-c-port
+    pin: GPIO1
+    # Comes back the way it was before a reboot; ON if never set.
+    restore_mode: RESTORE_DEFAULT_ON
+    on_turn_on:
+      # A manual ON clears a trip.
+      - globals.set:
+          id: tripped
+          value: "false"
+
+sensor:
+  - platform: ina219
+    address: 0x40
+    shunt_resistance: 0.01 ohm
+    max_voltage: 32.0V          # selects the 32 V bus range (PD goes to 20 V)
+    max_current: 6.4A           # PGA /2 (+-80 mV) - headroom over the 5.2 A trip
+    update_interval: 1s
+    current:
+      id: out_current
+      name: "Current"
+      accuracy_decimals: 3
+      on_value:
+        - if:
+            condition:
+              lambda: |-
+                const float trip = id(mode_100w).state ? ${trip_100w} : ${trip_60w};
+                return x > trip && id(output_switch).state;
+            then:
+              - globals.set:
+                  id: tripped
+                  value: "true"
+              - switch.turn_off: output_switch
+              - logger.log:
+                  level: WARN
+                  format: "Overcurrent %.2f A - output switched off"
+                  args: ["x"]
+    power:
+      name: "Power"
+      accuracy_decimals: 2
+    bus_voltage:
+      name: "Input voltage"     # INA219 reads VBUS at IN- (after the shunt)
+      accuracy_decimals: 2
+
+  - platform: adc
+    pin: GPIO0
+    name: "Output voltage"
+    attenuation: 12db
+    update_interval: 2s
+    filters:
+      - multiply: 11.0          # R6 100k / R7 10k
+    accuracy_decimals: 2
+
+  - platform: wifi_signal
+    name: "Wi-Fi signal"
+    entity_category: diagnostic
+    update_interval: 60s
+
+  - platform: uptime
+    name: "Uptime"
+    entity_category: diagnostic

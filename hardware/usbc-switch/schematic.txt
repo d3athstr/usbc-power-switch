@@ -9,7 +9,7 @@
 PARTS (24, 3 DNP)
   C1     100nF                        C_Disc_D5.0mm_W2.5mm_P5.00mm
   C2     10uF 25V                     CP_Radial_D5.0mm_P2.00mm
-  D1     1N5349B 12V                  D_DO-201AD_P15.24mm_Horizontal
+  D1     1N5349B 12V                  D_DO-201AD_P5.08mm_Vertical_KathodeUp
   J1     PLUG vertical 3A (C168690)   USB_C_Plug_Vertical_JTJ_C168690
   J1A    100W MOD IN: e-marker half   USBC_Pigtail_Pads  DNP
   J2     SOCKET (C165948)             USB_C_Receptacle_HRO_TYPE-C-31-M-12
@@ -18,15 +18,15 @@ PARTS (24, 3 DNP)
   JP1    MODE: bridge = 100W          SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm
   Q1     AO4407A                      SOIC-8_3.9x4.9mm_P1.27mm
   Q2     AO3400                       SOT-23_Handsoldering
-  R1     10k                          R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
-  R2     1k                           R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
-  R3     100R                         R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
-  R4     100k (fail-ON)               R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
-  R5     100k (fail-OFF alt)          R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal  DNP
-  R6     100k                         R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
-  R7     10k                          R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
-  R8     4.7k                         R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
-  R9     4.7k                         R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+  R1     10k                          R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical
+  R2     1k                           R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical
+  R3     100R                         R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical
+  R4     100k (fail-ON)               R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical
+  R5     100k (fail-OFF alt)          R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical  DNP
+  R6     100k                         R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical
+  R7     10k                          R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical
+  R8     4.7k                         R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical
+  R9     4.7k                         R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical
   RS1    10mR 1% 2512                 R_2512_6332Metric_Pad1.40x3.35mm_HandSolder
   SW1    LOCAL TOGGLE                 SW_PUSH_6mm
   U1     XIAO_ESP32C6                 XIAO_ESP32C6_THT
@@ -50,21 +50,22 @@ NETS (18)
   NET /BTN           SW1.1(1) U1.3(D2/A2/GPIO2)
   NET /CC1           J1.A5(CC) J1A.3(CC) J2.A5(CC1) J2A.3(CC)
   NET /CC2           J1.B5(VCONN) J2.B5(CC2)
-  NET /D+            J1.A6(D+) J1.B6(D+(B)) J1A.4(D+) J2.A6(D+) J2.B6(D+) J2A.4(D+)
-  NET /D-            J1.A7(D-) J1.B7(D-(B)) J1A.5(D-) J2.A7(D-) J2.B7(D-) J2A.5(D-)
+  NET /D+            J1.A6(D+) J1A.4(D+) J2.A6(D+) J2.B6(D+) J2A.4(D+)
+  NET /D-            J1.A7(D-) J1A.5(D-) J2.A7(D-) J2.B7(D-) J2A.5(D-)
   NET /MODE_100W     JP1.1(1) U1.4(D3/GPIO21)
   NET /Q1_GATE       D1.2(A) Q1.4(G) R1.2(2) R2.1(1)
   NET /Q2_DRAIN      Q2.3(D) R2.2(2)
   NET /Q2_G          Q2.1(G) R3.2(2) R4.2(2) R5.1(1)
-  NET /SCL           R9.2(2) U1.6(D5/SCL/GPIO23) U2.4(SCL)
-  NET /SDA           R8.2(2) U1.5(D4/SDA/GPIO22) U2.3(SDA)
+  NET /SCL           R9.2(2) U1.5(D4/GPIO22) U2.4(SCL)
+  NET /SDA           R8.2(2) U1.6(D5/GPIO23) U2.3(SDA)
   NET /SW_CTRL       R3.1(1) U1.2(D1/GPIO1)
   NET /VOUT_SENSE    R6.2(2) R7.1(1) U1.1(D0/A0/GPIO0)
 
-UNCONNECTED PINS (18) - free for future use
-  J1.B11(RX1+) J1.B10(RX1-) J1.A11(RX2+) J1.A10(RX2-) J1.A8(SBU1) J1.B8(SBU2)
-  J1.A2(TX1+) J1.A3(TX1-) J1.B2(TX2+) J1.B3(TX2-) J2.A8(SBU1) J2.B8(SBU2)
-  U1.14(5V) U1.11(D10/GPIO18) U1.7(D6/TX/GPIO16) U1.8(D7/RX/GPIO17) U1.9(D8/GPIO19) U1.10(D9/GPIO20)
+UNCONNECTED PINS (20) - free for future use
+  J1.B6(D+(B)) J1.B7(D-(B)) J1.B11(RX1+) J1.B10(RX1-) J1.A11(RX2+) J1.A10(RX2-)
+  J1.A8(SBU1) J1.B8(SBU2) J1.A2(TX1+) J1.A3(TX1-) J1.B2(TX2+) J1.B3(TX2-)
+  J2.A8(SBU1) J2.B8(SBU2) U1.14(5V) U1.11(D10/GPIO18) U1.7(D6/TX/GPIO16) U1.8(D7/RX/GPIO17)
+  U1.9(D8/GPIO19) U1.10(D9/GPIO20)
 
 POLARITY / ORIENTATION - the class of error that passes DRC
   C1     check polarity if electrolytic/tantalum
@@ -107,7 +108,11 @@ POWER PATH (high side; GND is never switched)
 
   Vgs: 20V in -> clamped ~-12V (R2 8mA, D1 ~7mA);  5V in -> -4.5V (R1:R2 divider).
 
-I2C: U2 @ 0x40 (A0=A1=GND), R8/R9 4.7k pull-ups to +3V3. SW1 -> U1.D2 (GPIO2), pull-up in fw.
+J1 is a PLUG: it carries only one D+/D- pair (A6/A7); B6/B7 are NC (the far-end receptacle ties A6/B6).
+I2C: U2 @ 0x40 (A0=A1=GND), R8/R9 4.7k pull-ups to +3V3. SWAPPED vs XIAO labels: SCL -> U1.D4 (GPIO22),
+  SDA -> U1.D5 (GPIO23), so the lanes don't cross on the PCB. Firmware: sda GPIO23, scl GPIO22. SW1 -> U1.D2 (GPIO2), pull-up in fw.
 JP1 -> U1.D3 (GPIO21, MODE_100W), pull-up in fw: OPEN = 60 W build (trip ~3.2 A),
   BRIDGED = 100 W pigtail mod (trip ~5.2 A). Mode flag only - JP1 carries no power.
-PLACEMENT: J1 + J2 TOP (charger-facing). ALL hand-soldered parts BOTTOM.
+PLACEMENT: J1 + J2 TOP (charger-facing). ALL hand-soldered parts BOTTOM. Board 50 x 51 mm.
+  XIAO (U1) on sockets, rotated 180 deg: its USB-C faces the board centre - pull it to flash over USB,
+  or flash OTA once ESPHome is on it.

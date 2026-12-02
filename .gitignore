@@ -1,0 +1,8 @@
+# generated / scratch
+hardware/*/out/
+hardware/*/logs/
+hardware/*/freerouting.json
+*.kicad_prl
+*-backups/
+fp-info-cache
+__pycache__/
