@@ -12,7 +12,7 @@ PARTS (21, 1 DNP)
   D1     1N5349B 12V                  D_DO-201AD_P15.24mm_Horizontal
   J1     IN: charger half (E-MARKER END) USBC_Pigtail_Pads
   J2     OUT: device half             USBC_Pigtail_Pads
-  J3     BUCK MODULE (set 3.3V)       PinHeader_1x04_P2.54mm_Vertical
+  J3     BUCK MODULE 3.3V             PinHeader_1x04_P2.54mm_Vertical
   Q1     AO4407A                      SOIC-8_3.9x4.9mm_P1.27mm
   Q2     AO3400                       SOT-23_Handsoldering
   R1     10k                          R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
@@ -73,7 +73,7 @@ POWER PATH (high side; GND is never switched)
                      │                        │                           │                │
                      └── J3.1 buck IN+        │                           │             R7 10k ── GND
                          J3.3 OUT+ = +3V3     │                           (÷11: 21V -> 1.91V)
-                         (SET 3.3V BEFORE XIAO)
+                         (VERIFY 3.3V BEFORE XIAO)
 
   Q1 gate drive:
      VBUS_MID ──┬── R1 10k ──┬── Q1_GATE ── R2 1k ── Q2_DRAIN

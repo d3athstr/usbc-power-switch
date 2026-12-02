@@ -50,8 +50,10 @@ MONITORING
 
 LOGIC POWER
   J3 = 4-pin header for a buck MODULE (IN+, IN-, OUT+, OUT-), fed from VBUS_IN.
-  Planned: MP1584EN adjustable (PartsBin [269], <=28 V in), SET TO 3.3 V BEFORE
-  THE XIAO IS FITTED. Its +3V3 drives the XIAO 3V3 PIN; XIAO 5V pin is NOT
+  Planned: PartsBin [267] fixed-3.3 V buck module (MP2307 class, 4.75-23 V in;
+  20 V PD is 21 V worst case, inside 23 V). Alternative: [269] MP1584EN
+  ADJUSTABLE (<=28 V in), which must be SET to 3.3 V on its trimpot. Either
+  way, MEASURE 3.3 V ON J3 BEFORE THE XIAO IS FITTED. Its +3V3 drives the XIAO 3V3 PIN; XIAO 5V pin is NOT
   connected. No unbranded module publishes a pad drawing, so it is flown on
   four short wires/legs to J3 (the Warden J9 lesson).
 
@@ -283,7 +285,7 @@ place("R", "R8", "4.7k", (50.8, 142.24), {"1": "+3V3", "2": "SDA"})
 place("R", "R9", "4.7k", (50.8, 154.94), {"1": "+3V3", "2": "SCL"})
 
 # --- logic power: buck module on J3, set to 3.3 V ---
-place("Conn_1x04", "J3", "BUCK MODULE (set 3.3V)", (30.48, 99.06),
+place("Conn_1x04", "J3", "BUCK MODULE 3.3V", (30.48, 99.06),
       {"1": "VBUS_IN", "2": "GND", "3": "+3V3", "4": "GND"})
 place("PWR_FLAG", "#FLG3", "PWR_FLAG", (30.48, 124.46), {"1": "+3V3"})
 place("CP", "C2", "10uF 25V", (30.48, 139.7), {"1": "+3V3", "2": "GND"})
@@ -321,8 +323,9 @@ for i, line in enumerate([
         "",
         "R4 = fail-ON (default). R5 = fail-OFF. FIT EXACTLY ONE.",
         "",
-        "J3 BUCK: set the module to 3.3V on its trimpot BEFORE the",
-        "XIAO is plugged in. 20V on the XIAO 3V3 pin destroys it.",
+        "J3 BUCK: fixed 3.3V module [267] (or adjustable [269] SET to",
+        "3.3V). MEASURE 3.3V on J3 BEFORE the XIAO is plugged in.",
+        "20V on the XIAO 3V3 pin destroys it.",
         "XIAO 5V pin NOT connected. Flash the XIAO with the board",
         "UNPOWERED (its own LDO would parallel the buck).",
         "",
