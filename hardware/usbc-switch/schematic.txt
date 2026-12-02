@@ -6,7 +6,7 @@
 #
 # Refdes below match the drafted schematic and the PCB exactly.
 
-PARTS (23, 3 DNP)
+PARTS (24, 3 DNP)
   C1     100nF                        C_Disc_D5.0mm_W2.5mm_P5.00mm
   C2     10uF 25V                     CP_Radial_D5.0mm_P2.00mm
   D1     1N5349B 12V                  D_DO-201AD_P15.24mm_Horizontal
@@ -15,6 +15,7 @@ PARTS (23, 3 DNP)
   J2     SOCKET (C165948)             USB_C_Receptacle_HRO_TYPE-C-31-M-12
   J2A    100W MOD OUT: device half    USBC_Pigtail_Pads  DNP
   J3     BUCK MODULE 3.3V             PinHeader_1x04_P2.54mm_Vertical
+  JP1    MODE: bridge = 100W          SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm
   Q1     AO4407A                      SOIC-8_3.9x4.9mm_P1.27mm
   Q2     AO3400                       SOT-23_Handsoldering
   R1     10k                          R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
@@ -31,12 +32,13 @@ PARTS (23, 3 DNP)
   U1     XIAO_ESP32C6                 XIAO_ESP32C6_THT
   U2     INA219AID                    SOIC-8_3.9x4.9mm_P1.27mm
 
-NETS (17)
+NETS (18)
   NET /GND
       C1.2(2) C2.2(-) J1.0(SHIELD) J1.A1(GND) J1.A12(GND) J1.B1(GND)
       J1.B12(GND) J1A.2(GND) J2.A1(GND) J2.A12(GND) J2.B1(GND) J2.B12(GND)
-      J2.S1(SHIELD) J2A.2(GND) J3.2(2) J3.4(4) Q2.2(S) R5.2(2)
-      R7.2(2) SW1.2(2) U1.13(GND) U2.1(A1) U2.2(A0) U2.6(GND)
+      J2.S1(SHIELD) J2A.2(GND) J3.2(2) J3.4(4) JP1.2(2) Q2.2(S)
+      R5.2(2) R7.2(2) SW1.2(2) U1.13(GND) U2.1(A1) U2.2(A0)
+      U2.6(GND)
   NET /+3V3          C1.1(1) C2.1(+) J3.3(3) R4.1(1) R8.1(1) R9.1(1) U1.12(3V3) U2.5(VS)
   NET /VBUS_IN
       J1.A4(VBUS) J1.A9(VBUS) J1.B4(VBUS) J1.B9(VBUS) J1A.1(VBUS) J3.1(1)
@@ -50,6 +52,7 @@ NETS (17)
   NET /CC2           J1.B5(VCONN) J2.B5(CC2)
   NET /D+            J1.A6(D+) J1.B6(D+(B)) J1A.4(D+) J2.A6(D+) J2.B6(D+) J2A.4(D+)
   NET /D-            J1.A7(D-) J1.B7(D-(B)) J1A.5(D-) J2.A7(D-) J2.B7(D-) J2A.5(D-)
+  NET /MODE_100W     JP1.1(1) U1.4(D3/GPIO21)
   NET /Q1_GATE       D1.2(A) Q1.4(G) R1.2(2) R2.1(1)
   NET /Q2_DRAIN      Q2.3(D) R2.2(2)
   NET /Q2_G          Q2.1(G) R3.2(2) R4.2(2) R5.1(1)
@@ -58,11 +61,10 @@ NETS (17)
   NET /SW_CTRL       R3.1(1) U1.2(D1/GPIO1)
   NET /VOUT_SENSE    R6.2(2) R7.1(1) U1.1(D0/A0/GPIO0)
 
-UNCONNECTED PINS (19) - free for future use
+UNCONNECTED PINS (18) - free for future use
   J1.B11(RX1+) J1.B10(RX1-) J1.A11(RX2+) J1.A10(RX2-) J1.A8(SBU1) J1.B8(SBU2)
   J1.A2(TX1+) J1.A3(TX1-) J1.B2(TX2+) J1.B3(TX2-) J2.A8(SBU1) J2.B8(SBU2)
-  U1.14(5V) U1.11(D10/GPIO18) U1.4(D3/GPIO21) U1.7(D6/TX/GPIO16) U1.8(D7/RX/GPIO17) U1.9(D8/GPIO19)
-  U1.10(D9/GPIO20)
+  U1.14(5V) U1.11(D10/GPIO18) U1.7(D6/TX/GPIO16) U1.8(D7/RX/GPIO17) U1.9(D8/GPIO19) U1.10(D9/GPIO20)
 
 POLARITY / ORIENTATION - the class of error that passes DRC
   C1     check polarity if electrolytic/tantalum

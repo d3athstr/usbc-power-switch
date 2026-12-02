@@ -14,6 +14,8 @@ WHAT IT IS
     orientation because the charger picks whichever of its CC pins sees Rd).
     J1 (C168690) is rated 3 A -> 60 W. The firmware MUST trip the output above
     ~3.2 A sustained: a 5 A e-marked cable in J2 lets the charger offer 5 A.
+    JP1 (solder jumper, D3/GPIO21 to GND) tells the firmware which build it is:
+    OPEN = 60 W (trip ~3.2 A), BRIDGED = 100 W mod (trip ~5.2 A).
 
   100 W (mod): order the board WITHOUT J1/J2 and solder the two halves of one
     cut 100 W / 5 A e-marked cable to J1A / J2A (pigtail pads, same nets).
@@ -152,6 +154,7 @@ FPS = {
     "D_Zener": "Diode_THT:D_DO-201AD_P15.24mm_Horizontal",
     "Conn_1x04": "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
     "SW_Push": "Button_Switch_THT:SW_PUSH_6mm",
+    "SolderJumper_2": "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm",
     "PWR_FLAG": "",
 }
 
@@ -249,6 +252,9 @@ out.append(sym("Conn_1x04", "J", FPS["Conn_1x04"],
 out.append(sym("SW_Push", "SW", FPS["SW_Push"],
                [("1", "1", "passive", "L", 0.0), ("2", "2", "passive", "R", 0.0)],
                5.08, "", "6x6 mm tactile push button"))
+out.append(sym("SolderJumper_2", "JP", FPS["SolderJumper_2"],
+               [("1", "1", "passive", "L", 0.0), ("2", "2", "passive", "R", 0.0)],
+               5.08, "", "Solder jumper, 2 pads, open by default"))
 out.append(sym("PWR_FLAG", "#FLG", "", [("1", "pwr", "power_out", "L", 0.0)],
                2.54, "", "Power flag", power=True))
 
@@ -350,11 +356,17 @@ place("CP", "C2", "10uF 25V", (30.48, 139.7), {"1": "+3V3", "2": "GND"})
 # --- MCU ---
 place("XIAO_ESP32C6", "U1", "XIAO_ESP32C6", (238.76, 129.54),
       {"13": "GND", "12": "+3V3",
-       "1": "VOUT_SENSE", "2": "SW_CTRL", "3": "BTN",
+       "1": "VOUT_SENSE", "2": "SW_CTRL", "3": "BTN", "4": "MODE_100W",
        "5": "SDA", "6": "SCL"},
       # 5V (pin 14) deliberately unconnected: powered on its 3V3 pin from J3.
-      nc=("14", "4", "7", "8", "9", "10", "11"))
+      nc=("14", "7", "8", "9", "10", "11"))
 place("SW_Push", "SW1", "LOCAL TOGGLE", (190.5, 154.94), {"1": "BTN", "2": "GND"})
+# JP1 = BUILD-MODE flag for the firmware, NOT a power-path selector. Only one
+# connector set is ever fitted (J1/J2 by JLC, or J1A/J2A pigtails), so there
+# is nothing to switch; a jumper in a 5 A VBUS path would only add loss.
+# Open (internal pull-up) = 60 W build -> trip ~3.2 A. Bridged = 100 W -> ~5.2 A.
+place("SolderJumper_2", "JP1", "MODE: bridge = 100W", (190.5, 167.64),
+      {"1": "MODE_100W", "2": "GND"})
 
 TXT = []
 
@@ -390,6 +402,9 @@ for i, line in enumerate([
         "INA219 0x40, shunt 10 mOhm, PGA /2 (80 mV = 8 A FS).",
         "VOUT_SENSE = VBUS_OUT/11 on A0 (switch-state check).",
         "SW1 on D2 = local toggle (internal pull-up).",
+        "JP1 on D3 = BUILD MODE (fw reads it, pull-up): OPEN = 60 W,",
+        "trip ~3.2 A. BRIDGED = 100 W pigtail mod, trip ~5.2 A.",
+        "JP1 does NOT route power - only one connector set is fitted.",
 ]):
     if line:
         note(line, NX, NY + i * 6.35)
