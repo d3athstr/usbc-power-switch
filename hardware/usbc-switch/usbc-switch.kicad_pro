@@ -1,0 +1,19 @@
+{
+  "board": {
+    "design_settings": {}
+  },
+  "libraries": {
+    "pinned_footprint_libs": [],
+    "pinned_symbol_libs": []
+  },
+  "meta": {
+    "filename": "usbc-switch.kicad_pro",
+    "version": 3
+  },
+  "sheets": [
+    [
+      "f629d07b-6e97-41ab-83df-b74bac1e7223",
+      "Root"
+    ]
+  ]
+}

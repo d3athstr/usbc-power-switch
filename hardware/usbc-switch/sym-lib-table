@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "usbsw")(type "KiCad")(uri "${KIPRJMOD}/usbsw.kicad_sym")(options "")(descr "USB switch symbols"))
+)
